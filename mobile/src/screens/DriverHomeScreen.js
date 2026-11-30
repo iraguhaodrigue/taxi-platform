@@ -2,17 +2,25 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   View, Text, TextInput, StyleSheet, Alert,
   ScrollView, Switch, ActivityIndicator, TouchableOpacity,
+  LayoutAnimation, Platform, UIManager,
 } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import * as Location from "expo-location";
 import PillButton from "../components/PillButton";
 import OsmMap from "../components/OsmMap";
+import AnimatedScreen from "../components/AnimatedScreen";
+import AnimatedCard from "../components/AnimatedCard";
+import EmptyState from "../components/EmptyState";
 import {
   createVehicle, getMyVehicles, createSubscription, setVehicleAvailability,
   getDriverBookings, updateBookingStatus, updateVehicleLocation, getToken, getDirections,
 } from "../api/client";
 import { startBackgroundLocation, stopBackgroundLocation } from "../api/tracking";
 import { colors, radius, spacing, font, cardShadow } from "../theme";
+
+if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
 
 const PLANS = [
   { key: "weekly", label: "Weekly — 5,000 RWF / 7 days" },
@@ -138,6 +146,7 @@ export default function DriverHomeScreen({ navigation }) {
     setUpdatingId(bookingId);
     try {
       const updated = await updateBookingStatus(bookingId, newStatus);
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
       setDriverBookings((prev) =>
         prev.map((b) => (b.id === updated.id ? updated : b))
       );
@@ -289,6 +298,7 @@ export default function DriverHomeScreen({ navigation }) {
   }
 
   return (
+    <AnimatedScreen>
     <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
       {/* ── Active trip banner ── */}
       {tracking && (
@@ -339,12 +349,12 @@ export default function DriverHomeScreen({ navigation }) {
       {!bookingsLoading && driverBookings.filter(
         (b) => ["requested", "accepted", "ongoing"].includes(b.status)
       ).length === 0 && (
-        <Text style={styles.hint}>No active bookings right now.</Text>
+        <EmptyState icon="notifications-outline" title="No active bookings" text="New ride requests will appear here." />
       )}
       {driverBookings
         .filter((b) => ["requested", "accepted", "ongoing"].includes(b.status))
-        .map((b) => (
-          <View key={b.id} style={styles.bookingCard}>
+        .map((b, i) => (
+          <AnimatedCard key={b.id} index={i} style={styles.bookingCard}>
             <View style={styles.bookingHeader}>
               <Text style={styles.bookingId}>Booking #{b.id}</Text>
               <Text style={[styles.statusBadge, statusStyle(b.status)]}>
@@ -382,7 +392,7 @@ export default function DriverHomeScreen({ navigation }) {
                 />
               )}
             </View>
-          </View>
+          </AnimatedCard>
         ))}
 
       {/* ── Register vehicle ── */}
@@ -508,6 +518,7 @@ export default function DriverHomeScreen({ navigation }) {
         </>
       )}
     </ScrollView>
+    </AnimatedScreen>
   );
 }
 

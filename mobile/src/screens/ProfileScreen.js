@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, TextInput, StyleSheet, Alert, ActivityIndicator } from "react-native";
 import PillButton from "../components/PillButton";
+import AnimatedScreen from "../components/AnimatedScreen";
 import { getMe, updateProfile, logout } from "../api/client";
 import { colors, radius, spacing, font, cardShadow } from "../theme";
 
@@ -59,6 +60,7 @@ export default function ProfileScreen({ navigation }) {
   }
 
   return (
+    <AnimatedScreen>
     <View style={styles.screen}>
       <View style={styles.card}>
         <Text style={styles.name}>{me?.full_name}</Text>
@@ -98,6 +100,7 @@ export default function ProfileScreen({ navigation }) {
 
       <PillButton title="Log out" color={colors.danger} onPress={handleLogout} />
     </View>
+    </AnimatedScreen>
   );
 }
 

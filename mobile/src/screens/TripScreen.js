@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   View, Text, StyleSheet, Modal, TextInput,
-  TouchableOpacity, ActivityIndicator, Alert,
+  TouchableOpacity, ActivityIndicator, Alert, Animated,
 } from "react-native";
 import OsmMap from "../components/OsmMap";
 import PillButton from "../components/PillButton";
+import AnimatedScreen from "../components/AnimatedScreen";
+import PulseDot from "../components/PulseDot";
 import { listenToDriver } from "../api/tracking";
 import { getMyBookings, submitRating, getDirections, updateBookingStatus } from "../api/client";
 import { colors, radius, spacing, font } from "../theme";
@@ -29,6 +31,13 @@ export default function TripScreen({ route, navigation }) {
   const [routePoints, setRoutePoints] = useState([]);
   const [dirInfo, setDirInfo] = useState(null);
   const [cancelling, setCancelling] = useState(false);
+
+  // A little "pop" on the status label whenever the trip status changes.
+  const statusPop = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    statusPop.setValue(0.7);
+    Animated.spring(statusPop, { toValue: 1, friction: 5, tension: 120, useNativeDriver: true }).start();
+  }, [liveStatus]);
 
   // Rating prompt (shown once the trip completes)
   const [showRating, setShowRating] = useState(false);
@@ -176,17 +185,21 @@ export default function TripScreen({ route, navigation }) {
   }
 
   return (
+    <AnimatedScreen>
     <View style={styles.container}>
 
       {/* Status bar */}
       <View style={styles.statusBar}>
         <View style={styles.statusRow}>
-          <Text style={[styles.statusValue, { color: statusColor }]}>
+          <Animated.Text
+            style={[styles.statusValue, { color: statusColor, transform: [{ scale: statusPop }] }]}
+          >
             {STATUS_LABEL[liveStatus] || liveStatus}
-          </Text>
+          </Animated.Text>
           <View style={[styles.wsPill, wsStatus === "live" ? styles.wsLive : styles.wsConnecting]}>
+            {wsStatus === "live" && <PulseDot size={8} color={colors.success} style={{ marginRight: 6 }} />}
             <Text style={styles.wsText}>
-              {wsStatus === "live" ? "● live" : "◌ connecting…"}
+              {wsStatus === "live" ? "live" : "◌ connecting…"}
             </Text>
           </View>
         </View>
@@ -294,6 +307,7 @@ export default function TripScreen({ route, navigation }) {
         </View>
       </Modal>
     </View>
+    </AnimatedScreen>
   );
 }
 
@@ -313,7 +327,7 @@ const styles = StyleSheet.create({
 
   wsPill: {
     paddingHorizontal: 8, paddingVertical: 2,
-    borderRadius: 12,
+    borderRadius: 12, flexDirection: "row", alignItems: "center",
   },
   wsLive:       { backgroundColor: colors.tintSuccess },
   wsConnecting: { backgroundColor: colors.tintWarning },

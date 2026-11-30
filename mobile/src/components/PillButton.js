@@ -1,8 +1,9 @@
-import React from "react";
-import { Text, TouchableOpacity, ActivityIndicator, StyleSheet } from "react-native";
+import React, { useRef } from "react";
+import { Text, Pressable, Animated, ActivityIndicator, StyleSheet } from "react-native";
 import { colors, radius, font } from "../theme";
 
-// A blue pill button. Same onPress semantics as the old <Button>, just styled.
+// A blue pill button. Same onPress semantics as the old <Button>, plus a
+// subtle scale-down (0.96) on press-in and spring back on release.
 export default function PillButton({
   title,
   onPress,
@@ -12,22 +13,30 @@ export default function PillButton({
   loading = false,
   style,
 }) {
+  const scale = useRef(new Animated.Value(1)).current;
+  const animateTo = (v) =>
+    Animated.spring(scale, { toValue: v, useNativeDriver: true, friction: 7, tension: 120 }).start();
+
   const bg = disabled ? colors.border : color;
+
   return (
-    <TouchableOpacity
-      activeOpacity={0.85}
-      onPress={onPress}
-      disabled={disabled || loading}
-      style={[styles.btn, { backgroundColor: bg }, style]}
-    >
-      {loading ? (
-        <ActivityIndicator color={textColor} />
-      ) : (
-        <Text style={[styles.text, { color: disabled ? colors.textMuted : textColor }]}>
-          {title}
-        </Text>
-      )}
-    </TouchableOpacity>
+    <Animated.View style={{ transform: [{ scale }] }}>
+      <Pressable
+        onPress={onPress}
+        onPressIn={() => animateTo(0.96)}
+        onPressOut={() => animateTo(1)}
+        disabled={disabled || loading}
+        style={[styles.btn, { backgroundColor: bg }, style]}
+      >
+        {loading ? (
+          <ActivityIndicator color={textColor} />
+        ) : (
+          <Text style={[styles.text, { color: disabled ? colors.textMuted : textColor }]}>
+            {title}
+          </Text>
+        )}
+      </Pressable>
+    </Animated.View>
   );
 }
 

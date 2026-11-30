@@ -1,8 +1,12 @@
 import React, { useEffect, useState } from "react";
 import {
-  View, Text, FlatList, StyleSheet, ActivityIndicator,
+  View, Text, FlatList, StyleSheet,
 } from "react-native";
 import PillButton from "../components/PillButton";
+import AnimatedScreen from "../components/AnimatedScreen";
+import AnimatedCard from "../components/AnimatedCard";
+import EmptyState from "../components/EmptyState";
+import { SkeletonList } from "../components/Skeleton";
 import { getMe, getMyBookings, getDriverBookings } from "../api/client";
 import { colors, radius, spacing, font, cardShadow } from "../theme";
 
@@ -67,22 +71,25 @@ export default function HistoryScreen() {
 
   if (loading) {
     return (
-      <View style={styles.centerScreen}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
+      <AnimatedScreen>
+        <SkeletonList count={5} />
+      </AnimatedScreen>
     );
   }
 
   if (error) {
     return (
-      <View style={styles.centerScreen}>
-        <Text style={styles.errorText}>{error}</Text>
-        <PillButton title="Try again" onPress={() => load()} style={{ marginTop: spacing.lg }} />
-      </View>
+      <AnimatedScreen>
+        <View style={styles.centerScreen}>
+          <EmptyState icon="cloud-offline-outline" title="Couldn't load history" text={error} />
+          <PillButton title="Try again" onPress={() => load()} style={{ marginHorizontal: spacing.xl }} />
+        </View>
+      </AnimatedScreen>
     );
   }
 
   return (
+    <AnimatedScreen>
     <FlatList
       style={styles.screen}
       contentContainerStyle={styles.list}
@@ -101,17 +108,16 @@ export default function HistoryScreen() {
         </View>
       }
       ListEmptyComponent={
-        <View style={styles.card}>
-          <Text style={styles.emptyTitle}>No trips yet</Text>
-          <Text style={styles.emptyBody}>
-            Your past trips will appear here once you've taken one.
-          </Text>
-        </View>
+        <EmptyState
+          icon="time-outline"
+          title="No trips yet"
+          text="Your past trips will appear here once you've taken one."
+        />
       }
-      renderItem={({ item }) => {
+      renderItem={({ item, index }) => {
         const badge = STATUS_COLOR[item.status] || {};
         return (
-          <View style={styles.card}>
+          <AnimatedCard index={index} style={styles.card}>
             <View style={styles.cardTop}>
               <Text style={styles.date}>{formatDate(item.created_at)}</Text>
               <Text style={[styles.badge, badge]}>
@@ -125,10 +131,11 @@ export default function HistoryScreen() {
               {item.final_fare ?? item.estimated_fare ?? "—"} RWF
             </Text>
             <Text style={styles.bookingId}>Booking #{item.id}</Text>
-          </View>
+          </AnimatedCard>
         );
       }}
     />
+    </AnimatedScreen>
   );
 }
 

@@ -5,6 +5,8 @@ import {
 } from "react-native";
 import OsmMap from "../components/OsmMap";
 import PillButton from "../components/PillButton";
+import AnimatedScreen from "../components/AnimatedScreen";
+import SuccessCheck from "../components/SuccessCheck";
 import { estimateFare, createBooking, geocodeSearch, getMyBookings, updateBookingStatus } from "../api/client";
 import { colors, radius, spacing, font, cardShadow } from "../theme";
 
@@ -231,8 +233,12 @@ export default function BookingScreen({ route, navigation }) {
       cancelled: colors.danger,
     };
     return (
+      <AnimatedScreen>
       <View style={styles.container}>
-        <Text style={styles.title}>Booking Confirmed!</Text>
+        <View style={{ alignItems: "center", marginBottom: spacing.md }}>
+          <SuccessCheck />
+        </View>
+        <Text style={[styles.title, { textAlign: "center" }]}>Booking Confirmed!</Text>
         <View style={[styles.statusBanner, { borderColor: STATUS_COLOR[currentStatus] || colors.border }]}>
           <Text style={[styles.statusText, { color: STATUS_COLOR[currentStatus] || colors.textMuted }]}>
             {STATUS_LABEL[currentStatus] || currentStatus}
@@ -265,6 +271,7 @@ export default function BookingScreen({ route, navigation }) {
           />
         )}
       </View>
+      </AnimatedScreen>
     );
   }
 
@@ -275,6 +282,7 @@ export default function BookingScreen({ route, navigation }) {
     : { latitude: KIGALI.lat, longitude: KIGALI.lng, latitudeDelta: 0.05, longitudeDelta: 0.05 };
 
   return (
+    <AnimatedScreen>
     <View style={styles.flex}>
       <ScrollView
         contentContainerStyle={styles.scroll}
@@ -379,6 +387,7 @@ export default function BookingScreen({ route, navigation }) {
         )}
       </ScrollView>
     </View>
+    </AnimatedScreen>
   );
 }
 

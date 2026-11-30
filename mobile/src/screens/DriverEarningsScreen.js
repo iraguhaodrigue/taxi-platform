@@ -1,7 +1,11 @@
 import React, { useCallback, useState } from "react";
-import { View, Text, FlatList, StyleSheet, ActivityIndicator } from "react-native";
+import { View, Text, FlatList, StyleSheet } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import PillButton from "../components/PillButton";
+import AnimatedScreen from "../components/AnimatedScreen";
+import AnimatedCard from "../components/AnimatedCard";
+import EmptyState from "../components/EmptyState";
+import { SkeletonList } from "../components/Skeleton";
 import { getDriverBookings } from "../api/client";
 import { colors, radius, spacing, font, cardShadow } from "../theme";
 
@@ -33,14 +37,20 @@ export default function DriverEarningsScreen() {
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   if (loading) {
-    return <View style={styles.center}><ActivityIndicator size="large" color={colors.primary} /></View>;
+    return (
+      <AnimatedScreen>
+        <SkeletonList count={4} />
+      </AnimatedScreen>
+    );
   }
   if (error) {
     return (
-      <View style={styles.center}>
-        <Text style={styles.errorText}>{error}</Text>
-        <PillButton title="Try again" onPress={load} style={{ marginTop: spacing.lg }} />
-      </View>
+      <AnimatedScreen>
+        <View style={styles.center}>
+          <EmptyState icon="cloud-offline-outline" title="Couldn't load earnings" text={error} />
+          <PillButton title="Try again" onPress={load} style={{ marginHorizontal: spacing.xl }} />
+        </View>
+      </AnimatedScreen>
     );
   }
 
@@ -49,6 +59,7 @@ export default function DriverEarningsScreen() {
   const totalEarned = completed.reduce((sum, b) => sum + (b.final_fare ?? b.estimated_fare ?? 0), 0);
 
   return (
+    <AnimatedScreen>
     <FlatList
       style={styles.screen}
       contentContainerStyle={styles.list}
@@ -74,18 +85,19 @@ export default function DriverEarningsScreen() {
         </View>
       }
       ListEmptyComponent={
-        <View style={styles.card}><Text style={styles.muted}>No completed trips yet.</Text></View>
+        <EmptyState icon="cash-outline" title="No completed trips yet" text="Your completed trips and earnings will show up here." />
       }
-      renderItem={({ item }) => (
-        <View style={styles.card}>
+      renderItem={({ item, index }) => (
+        <AnimatedCard index={index} style={styles.card}>
           <View style={styles.rowBetween}>
             <Text style={styles.cardTitle}>Booking #{item.id}</Text>
             <Text style={styles.fare}>{item.final_fare ?? item.estimated_fare ?? "—"} RWF</Text>
           </View>
           <Text style={styles.muted}>{formatDate(item.created_at)} · {item.estimated_distance_km ?? "—"} km</Text>
-        </View>
+        </AnimatedCard>
       )}
     />
+    </AnimatedScreen>
   );
 }
 

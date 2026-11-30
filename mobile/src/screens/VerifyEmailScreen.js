@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, TextInput, StyleSheet, Alert, TouchableOpacity } from "react-native";
 import PillButton from "../components/PillButton";
+import AnimatedScreen from "../components/AnimatedScreen";
 import { verifyEmail, resendCode, login, getMe, routeForRole } from "../api/client";
 import { colors, radius, spacing, font, cardShadow } from "../theme";
 
@@ -53,6 +54,7 @@ export default function VerifyEmailScreen({ route, navigation }) {
   }
 
   return (
+    <AnimatedScreen>
     <View style={styles.screen}>
       <Text style={styles.title}>Verify your email</Text>
       <Text style={styles.sub}>Enter the 6-digit code we emailed you.</Text>
@@ -78,6 +80,7 @@ export default function VerifyEmailScreen({ route, navigation }) {
         <Text style={styles.linkMuted}>Back to login</Text>
       </TouchableOpacity>
     </View>
+    </AnimatedScreen>
   );
 }
 

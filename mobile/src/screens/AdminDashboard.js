@@ -1,10 +1,14 @@
 import React, { useEffect, useState } from "react";
 import {
-  View, Text, FlatList, StyleSheet, ActivityIndicator, TextInput, Alert, TouchableOpacity,
+  View, Text, FlatList, StyleSheet, TextInput, Alert, TouchableOpacity,
 } from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Ionicons } from "@expo/vector-icons";
 import PillButton from "../components/PillButton";
+import AnimatedScreen from "../components/AnimatedScreen";
+import AnimatedCard from "../components/AnimatedCard";
+import EmptyState from "../components/EmptyState";
+import { SkeletonList } from "../components/Skeleton";
 import {
   getAdminSummary, getAdminUsers, getAdminVehicles, getAdminBookings, updatePricing, logout,
 } from "../api/client";
@@ -60,14 +64,16 @@ function AdminSummaryScreen() {
   useEffect(() => { load(); }, []);
 
   if (loading) {
-    return <View style={styles.center}><ActivityIndicator size="large" color={colors.primary} /></View>;
+    return <AnimatedScreen><SkeletonList count={5} /></AnimatedScreen>;
   }
   if (error) {
     return (
-      <View style={styles.center}>
-        <Text style={styles.errorText}>{error}</Text>
-        <PillButton title="Try again" onPress={load} style={{ marginTop: spacing.lg }} />
-      </View>
+      <AnimatedScreen>
+        <View style={styles.center}>
+          <EmptyState icon="cloud-offline-outline" title="Couldn't load reports" text={error} />
+          <PillButton title="Try again" onPress={load} style={{ marginHorizontal: spacing.xl }} />
+        </View>
+      </AnimatedScreen>
     );
   }
 
@@ -80,25 +86,27 @@ function AdminSummaryScreen() {
   ];
 
   return (
-    <View style={styles.screen}>
-      <View style={styles.headerRow}>
-        <Text style={styles.heading}>Overview</Text>
-        <PillButton title="Refresh" onPress={load} style={styles.smallBtn} />
+    <AnimatedScreen>
+      <View style={styles.screen}>
+        <View style={styles.headerRow}>
+          <Text style={styles.heading}>Overview</Text>
+          <PillButton title="Refresh" onPress={load} style={styles.smallBtn} />
+        </View>
+        <View style={styles.statGrid}>
+          {stats.map((s, i) => (
+            <AnimatedCard key={s.label} index={i} style={styles.statCard}>
+              <Text style={styles.statValue}>{s.value}</Text>
+              <Text style={styles.statLabel}>{s.label}</Text>
+            </AnimatedCard>
+          ))}
+        </View>
       </View>
-      <View style={styles.statGrid}>
-        {stats.map((s) => (
-          <View key={s.label} style={styles.statCard}>
-            <Text style={styles.statValue}>{s.value}</Text>
-            <Text style={styles.statLabel}>{s.label}</Text>
-          </View>
-        ))}
-      </View>
-    </View>
+    </AnimatedScreen>
   );
 }
 
 // ── Generic themed list screen ────────────────────────────────────────────
-function AdminListScreen({ fetcher, keyName, renderItem, emptyText }) {
+function AdminListScreen({ fetcher, keyName, renderItem, emptyText, emptyIcon = "folder-open-outline" }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -120,30 +128,32 @@ function AdminListScreen({ fetcher, keyName, renderItem, emptyText }) {
   useEffect(() => { load(); }, []);
 
   if (loading) {
-    return <View style={styles.center}><ActivityIndicator size="large" color={colors.primary} /></View>;
+    return <AnimatedScreen><SkeletonList count={5} /></AnimatedScreen>;
   }
   if (error) {
     return (
-      <View style={styles.center}>
-        <Text style={styles.errorText}>{error}</Text>
-        <PillButton title="Try again" onPress={() => load()} style={{ marginTop: spacing.lg }} />
-      </View>
+      <AnimatedScreen>
+        <View style={styles.center}>
+          <EmptyState icon="cloud-offline-outline" title="Couldn't load" text={error} />
+          <PillButton title="Try again" onPress={() => load()} style={{ marginHorizontal: spacing.xl }} />
+        </View>
+      </AnimatedScreen>
     );
   }
 
   return (
-    <FlatList
-      style={styles.screen}
-      contentContainerStyle={styles.list}
-      data={items}
-      keyExtractor={(item) => String(item[keyName])}
-      refreshing={refreshing}
-      onRefresh={() => load(true)}
-      ListEmptyComponent={
-        <View style={styles.card}><Text style={styles.emptyText}>{emptyText}</Text></View>
-      }
-      renderItem={renderItem}
-    />
+    <AnimatedScreen>
+      <FlatList
+        style={styles.screen}
+        contentContainerStyle={styles.list}
+        data={items}
+        keyExtractor={(item) => String(item[keyName])}
+        refreshing={refreshing}
+        onRefresh={() => load(true)}
+        ListEmptyComponent={<EmptyState icon={emptyIcon} title={emptyText} />}
+        renderItem={renderItem}
+      />
+    </AnimatedScreen>
   );
 }
 
@@ -152,15 +162,16 @@ function AdminUsersScreen() {
     <AdminListScreen
       fetcher={getAdminUsers}
       keyName="id"
-      emptyText="No users."
-      renderItem={({ item }) => (
-        <View style={styles.card}>
+      emptyText="No users yet"
+      emptyIcon="people-outline"
+      renderItem={({ item, index }) => (
+        <AnimatedCard index={index} style={styles.card}>
           <View style={styles.cardTop}>
             <Text style={styles.cardTitle}>{item.full_name}</Text>
             <Text style={styles.rolePill}>{cap(item.role)}</Text>
           </View>
           <Text style={styles.muted}>{item.phone}{item.email ? ` · ${item.email}` : ""}</Text>
-        </View>
+        </AnimatedCard>
       )}
     />
   );
@@ -171,9 +182,10 @@ function AdminVehiclesScreen() {
     <AdminListScreen
       fetcher={getAdminVehicles}
       keyName="id"
-      emptyText="No vehicles."
-      renderItem={({ item }) => (
-        <View style={styles.card}>
+      emptyText="No vehicles yet"
+      emptyIcon="car-outline"
+      renderItem={({ item, index }) => (
+        <AnimatedCard index={index} style={styles.card}>
           <View style={styles.cardTop}>
             <Text style={styles.cardTitle}>{item.plate_number}</Text>
             <Text style={styles.typePill}>{TYPE_LABEL[item.vehicle_type] || item.vehicle_type || "Taxi"}</Text>
@@ -182,7 +194,7 @@ function AdminVehiclesScreen() {
           <Text style={[styles.muted, { marginTop: 2 }]}>
             {item.is_listed ? "Listed" : "Not listed"} · {item.is_available ? "Available" : "Offline"}
           </Text>
-        </View>
+        </AnimatedCard>
       )}
     />
   );
@@ -193,11 +205,12 @@ function AdminBookingsScreen() {
     <AdminListScreen
       fetcher={getAdminBookings}
       keyName="id"
-      emptyText="No bookings."
-      renderItem={({ item }) => {
+      emptyText="No bookings yet"
+      emptyIcon="receipt-outline"
+      renderItem={({ item, index }) => {
         const badge = statusBadgeStyle(item.status);
         return (
-          <View style={styles.card}>
+          <AnimatedCard index={index} style={styles.card}>
             <View style={styles.cardTop}>
               <Text style={styles.cardTitle}>Booking #{item.id}</Text>
               <Text style={[styles.statusBadge, badge]}>{cap(item.status)}</Text>
@@ -207,7 +220,7 @@ function AdminBookingsScreen() {
               {item.estimated_distance_km ?? "—"} km · {item.estimated_time_min ?? "—"} min
             </Text>
             <Text style={styles.fare}>{item.final_fare ?? item.estimated_fare ?? "—"} RWF</Text>
-          </View>
+          </AnimatedCard>
         );
       }}
     />
@@ -238,7 +251,8 @@ function AdminPricingScreen() {
   }
 
   return (
-    <View style={styles.screen}>
+    <AnimatedScreen>
+      <View style={styles.screen}>
       <View style={styles.card}>
         <Text style={styles.heading}>Update pricing</Text>
         <Text style={styles.muted}>Set the fare formula used for all new bookings.</Text>
@@ -257,7 +271,8 @@ function AdminPricingScreen() {
 
         <PillButton title="Save pricing" onPress={save} loading={saving} style={{ marginTop: spacing.md }} />
       </View>
-    </View>
+      </View>
+    </AnimatedScreen>
   );
 }
 

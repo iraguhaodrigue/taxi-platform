@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { View, Text, TextInput, StyleSheet, Alert, TouchableOpacity } from "react-native";
 import PillButton from "../components/PillButton";
+import AnimatedScreen from "../components/AnimatedScreen";
 import { login, getMe, routeForRole } from "../api/client";
 import { colors, radius, spacing, font, cardShadow } from "../theme";
 
@@ -34,7 +35,8 @@ export default function LoginScreen({ navigation }) {
   }
 
   return (
-    <View style={styles.screen}>
+    <AnimatedScreen>
+      <View style={styles.screen}>
       <View style={styles.brand}>
         <Text style={styles.brandMark}>🚕</Text>
         <Text style={styles.brandName}>Taxi Booking</Text>
@@ -71,7 +73,8 @@ export default function LoginScreen({ navigation }) {
       <TouchableOpacity onPress={() => navigation.navigate("Register")} style={styles.linkWrap}>
         <Text style={styles.link}>Create account</Text>
       </TouchableOpacity>
-    </View>
+      </View>
+    </AnimatedScreen>
   );
 }
 

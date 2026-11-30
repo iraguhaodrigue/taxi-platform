@@ -1,13 +1,22 @@
 import React, { useCallback, useEffect, useState } from "react";
 import {
   View, Text, FlatList, StyleSheet, ActivityIndicator, TouchableOpacity,
+  LayoutAnimation, Platform, UIManager,
 } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import * as Location from "expo-location";
 import PillButton from "../components/PillButton";
 import OsmMap from "../components/OsmMap";
+import AnimatedScreen from "../components/AnimatedScreen";
+import AnimatedCard from "../components/AnimatedCard";
+import EmptyState from "../components/EmptyState";
+import { SkeletonList } from "../components/Skeleton";
 import { getNearbyTaxis, getMyBookings } from "../api/client";
 import { colors, radius, spacing, font, cardShadow } from "../theme";
+
+if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
 
 const VEHICLE_TYPES = [
   { key: "taxi", label: "Taxi" },
@@ -67,6 +76,7 @@ export default function NearbyTaxisScreen({ navigation }) {
 
   async function selectType(key) {
     const next = selectedType === key ? null : key; // tap again to clear
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setSelectedType(next);
     if (!userLocation) return;
     setSearching(true);
@@ -105,37 +115,40 @@ export default function NearbyTaxisScreen({ navigation }) {
 
   if (loading) {
     return (
-      <View style={styles.centerScreen}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
+      <AnimatedScreen>
+        <SkeletonList count={4} />
+      </AnimatedScreen>
     );
   }
 
   if (permissionDenied) {
     return (
-      <View style={styles.centerScreen}>
-        <View style={styles.card}>
-          <Text style={styles.emptyTitle}>Location permission required</Text>
-          <Text style={styles.emptyBody}>
-            This app needs your location to find taxis near you.{"\n"}
-            Go to Settings → Apps → Taxi Booking → Permissions and allow Location.
-          </Text>
+      <AnimatedScreen>
+        <View style={styles.centerScreen}>
+          <EmptyState
+            icon="location-outline"
+            title="Location permission required"
+            text="This app needs your location to find taxis near you. Go to Settings → Apps → Taxi Booking → Permissions and allow Location."
+          />
         </View>
-      </View>
+      </AnimatedScreen>
     );
   }
 
   if (error) {
     return (
-      <View style={styles.centerScreen}>
-        <Text style={styles.errorText}>{error}</Text>
-      </View>
+      <AnimatedScreen>
+        <View style={styles.centerScreen}>
+          <EmptyState icon="cloud-offline-outline" title="Something went wrong" text={error} />
+        </View>
+      </AnimatedScreen>
     );
   }
 
   const isEmpty = taxis.length === 0 && !searching;
 
   return (
+    <AnimatedScreen>
     <FlatList
       style={styles.screen}
       contentContainerStyle={styles.list}
@@ -195,26 +208,22 @@ export default function NearbyTaxisScreen({ navigation }) {
       }
       ListEmptyComponent={
         isEmpty ? (
-          <View style={styles.card}>
-            <Text style={styles.emptyTitle}>
-              No {selectedType ? TYPE_LABEL[selectedType].toLowerCase() : "taxis"} within {radiusKm} km of you
-            </Text>
-            <Text style={styles.emptyBody}>
-              There are none available nearby right now.
-            </Text>
+          <View>
+            <EmptyState
+              icon="car-outline"
+              title={`No ${selectedType ? TYPE_LABEL[selectedType].toLowerCase() : "taxis"} within ${radiusKm} km`}
+              text={radiusKm >= 20
+                ? "Nothing found within 20 km either. Try again later."
+                : "There are none available nearby right now."}
+            />
             {radiusKm < 20 && (
-              <PillButton title="Search wider (20 km)" onPress={searchWider} style={{ marginTop: spacing.lg }} />
-            )}
-            {radiusKm >= 20 && (
-              <Text style={styles.emptyBody}>
-                Nothing found within 20 km either. Try again later.
-              </Text>
+              <PillButton title="Search wider (20 km)" onPress={searchWider} style={{ marginHorizontal: spacing.xl }} />
             )}
           </View>
         ) : null
       }
-      renderItem={({ item }) => (
-        <View style={[styles.card, selectedTaxiId === item.id && styles.cardSelected]}>
+      renderItem={({ item, index }) => (
+        <AnimatedCard index={index} style={[styles.card, selectedTaxiId === item.id && styles.cardSelected]}>
           <View style={styles.cardTop}>
             <Text style={styles.plate}>{item.plate_number}</Text>
             <View style={styles.rating}>
@@ -232,9 +241,10 @@ export default function NearbyTaxisScreen({ navigation }) {
               style={styles.bookBtn}
             />
           </View>
-        </View>
+        </AnimatedCard>
       )}
     />
+    </AnimatedScreen>
   );
 }
 
