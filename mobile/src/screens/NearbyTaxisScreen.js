@@ -25,7 +25,8 @@ const VEHICLE_TYPES = [
 ];
 const TYPE_LABEL = { taxi: "Taxi", safari: "Safari", private_car: "Private car" };
 
-export default function NearbyTaxisScreen({ navigation }) {
+export default function NearbyTaxisScreen({ navigation, route }) {
+  const initialType = route?.params?.initialType ?? null;
   const [taxis, setTaxis] = useState([]);
   const [loading, setLoading] = useState(true);
   const [permissionDenied, setPermissionDenied] = useState(false);
@@ -33,7 +34,7 @@ export default function NearbyTaxisScreen({ navigation }) {
   const [userLocation, setUserLocation] = useState(null);
   const [radiusKm, setRadiusKm] = useState(5);
   const [searching, setSearching] = useState(false);
-  const [selectedType, setSelectedType] = useState(null);
+  const [selectedType, setSelectedType] = useState(initialType);
   const [activeBooking, setActiveBooking] = useState(null);
   const [selectedTaxiId, setSelectedTaxiId] = useState(null);
 
@@ -49,7 +50,7 @@ export default function NearbyTaxisScreen({ navigation }) {
         const pos = await Location.getCurrentPositionAsync({});
         const loc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
         setUserLocation(loc);
-        const data = await getNearbyTaxis(loc.lat, loc.lng, 5, null);
+        const data = await getNearbyTaxis(loc.lat, loc.lng, 5, initialType);
         setTaxis(data);
       } catch (e) {
         setError("Could not load taxis. Is the backend running?");

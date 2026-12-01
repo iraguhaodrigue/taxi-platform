@@ -1,31 +1,28 @@
-{
+﻿{
   "expo": {
     "name": "Taxi Booking",
     "slug": "taxi-booking",
     "version": "1.0.0",
     "orientation": "portrait",
+    "icon": "./assets/icon.png",
     "splash": {
-      "backgroundColor": "#ffffff",
-      "resizeMode": "contain"
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#16244F"
     },
     "plugins": [
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "This app needs your location to show nearby taxis and track trips.",
-          "isAndroidBackgroundLocationEnabled": true,
-          "isAndroidForegroundServiceEnabled": true
+          "locationAlwaysAndWhenInUsePermission": "This app needs your location to show nearby taxis and track trips."
         }
       ],
       [
         "expo-build-properties",
         {
-          "android": {
-            "usesCleartextTraffic": true
-          }
+          "android": { "usesCleartextTraffic": true }
         }
-      ],
-      "expo-font"
+      ]
     ],
     "android": {
       "permissions": [
@@ -33,7 +30,12 @@
         "ACCESS_COARSE_LOCATION",
         "ACCESS_BACKGROUND_LOCATION"
       ],
-      "package": "com.innovetancy.taxi"
+      "package": "com.innovetancy.taxi",
+      "usesCleartextTraffic": true,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#16244F"
+      }
     },
     "ios": {
       "infoPlist": {

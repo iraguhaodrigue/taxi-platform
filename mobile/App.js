@@ -14,9 +14,11 @@ import {
   Poppins_700Bold,
 } from "@expo-google-fonts/poppins";
 
+import WelcomeScreen from "./src/screens/WelcomeScreen";
 import LoginScreen from "./src/screens/LoginScreen";
 import RegisterScreen from "./src/screens/RegisterScreen";
 import VerifyEmailScreen from "./src/screens/VerifyEmailScreen";
+import HomeScreen from "./src/screens/HomeScreen";
 import NearbyTaxisScreen from "./src/screens/NearbyTaxisScreen";
 import BookingScreen from "./src/screens/BookingScreen";
 import TripScreen from "./src/screens/TripScreen";
@@ -30,6 +32,7 @@ import { colors, font } from "./src/theme";
 
 const RootStack = createNativeStackNavigator();
 const HomeStack = createNativeStackNavigator();
+const PassengerHomeStack = createNativeStackNavigator();
 const DriverTab = createBottomTabNavigator();
 const Tab = createBottomTabNavigator();
 
@@ -105,7 +108,7 @@ class ErrorBoundary extends React.Component {
   }
 }
 
-// The passenger booking flow (nearby list → booking → live trip), used by Home and Search tabs.
+// The passenger booking flow (nearby list → booking → live trip), used by the Search tab.
 function BookingFlowStack() {
   return (
     <HomeStack.Navigator screenOptions={navyHeader}>
@@ -113,6 +116,18 @@ function BookingFlowStack() {
       <HomeStack.Screen name="Booking" component={BookingScreen} options={{ title: "Book a Taxi" }} />
       <HomeStack.Screen name="Trip" component={TripScreen} options={{ headerShown: false }} />
     </HomeStack.Navigator>
+  );
+}
+
+// The Home tab: dashboard first, with the booking/trip flow reachable from it.
+function HomeDashboardStack() {
+  return (
+    <PassengerHomeStack.Navigator screenOptions={navyHeader}>
+      <PassengerHomeStack.Screen name="Home" component={HomeScreen} options={{ title: "Home" }} />
+      <PassengerHomeStack.Screen name="NearbyTaxis" component={NearbyTaxisScreen} options={{ title: "Taxis near me" }} />
+      <PassengerHomeStack.Screen name="Booking" component={BookingScreen} options={{ title: "Book a Taxi" }} />
+      <PassengerHomeStack.Screen name="Trip" component={TripScreen} options={{ headerShown: false }} />
+    </PassengerHomeStack.Navigator>
   );
 }
 
@@ -133,7 +148,7 @@ function MainTabs() {
     >
       <Tab.Screen
         name="Home"
-        component={BookingFlowStack}
+        component={HomeDashboardStack}
         options={({ route }) => ({ tabBarStyle: tabBarForRoute(route) })}
       />
       <Tab.Screen
@@ -205,10 +220,10 @@ export default function App() {
           return;
         }
       } catch {
-        // token missing/expired/invalid — fall back to Login
+        // token missing/expired/invalid — fall back to the welcome screen
         await logout();
       }
-      setInitialRoute("Login");
+      setInitialRoute("Welcome");
     })();
   }, []);
 
@@ -229,6 +244,7 @@ export default function App() {
     <ErrorBoundary>
       <NavigationContainer>
         <RootStack.Navigator initialRouteName={initialRoute} screenOptions={navyHeader}>
+          <RootStack.Screen name="Welcome" component={WelcomeScreen} options={{ headerShown: false }} />
           <RootStack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
           <RootStack.Screen name="Register" component={RegisterScreen} options={{ headerShown: false }} />
           <RootStack.Screen name="VerifyEmail" component={VerifyEmailScreen} options={{ headerShown: false }} />
