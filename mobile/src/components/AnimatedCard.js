@@ -1,22 +1,18 @@
-import React, { useEffect, useRef } from "react";
-import { Animated } from "react-native";
+import React, { useRef, useEffect } from 'react';
+import { Animated } from 'react-native';
 
-// A card wrapper that fades + scales in. In a list, pass the item index so
-// each row is staggered by index × 60ms for a smooth cascade.
-export default function AnimatedCard({ children, index = 0, style }) {
+export default function AnimatedCard({ children, index = 0, delay = 0, style }) {
   const opacity = useRef(new Animated.Value(0)).current;
-  const scale = useRef(new Animated.Value(0.96)).current;
-
+  const translateY = useRef(new Animated.Value(24)).current;
   useEffect(() => {
-    const delay = Math.min(index, 8) * 60; // cap the stagger so long lists don't lag
+    const startAt = delay + index * 100;
     Animated.parallel([
-      Animated.timing(opacity, { toValue: 1, duration: 280, delay, useNativeDriver: true }),
-      Animated.spring(scale, { toValue: 1, delay, friction: 7, tension: 60, useNativeDriver: true }),
+      Animated.timing(opacity, { toValue: 1, duration: 420, delay: startAt, useNativeDriver: true }),
+      Animated.timing(translateY, { toValue: 0, duration: 420, delay: startAt, useNativeDriver: true }),
     ]).start();
   }, []);
-
   return (
-    <Animated.View style={[style, { opacity, transform: [{ scale }] }]}>
+    <Animated.View style={[{ opacity, transform: [{ translateY }] }, style]}>
       {children}
     </Animated.View>
   );

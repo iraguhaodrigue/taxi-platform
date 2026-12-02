@@ -72,7 +72,7 @@ export default function HomeScreen({ navigation }) {
   }
 
   return (
-    <AnimatedScreen>
+    <AnimatedScreen style={{ backgroundColor: colors.screen }}>
       <ScrollView contentContainerStyle={styles.body}>
         {activeBooking && (
           <AnimatedCard index={0}>
@@ -116,33 +116,35 @@ export default function HomeScreen({ navigation }) {
         </View>
 
         {/* Taxis near you */}
-        <View style={styles.sectionRow}>
-          <Text style={styles.section}>Taxis near you</Text>
-          <TouchableOpacity onPress={() => openList(null)}>
-            <Text style={styles.seeAll}>See all</Text>
-          </TouchableOpacity>
-        </View>
-
-        {loadingTaxis ? (
-          <ActivityIndicator color={colors.primary} style={{ marginTop: spacing.md }} />
-        ) : taxis.length === 0 ? (
-          <View style={styles.card}>
-            <Text style={styles.muted}>No taxis nearby right now.</Text>
+        <AnimatedCard index={5}>
+          <View style={styles.sectionRow}>
+            <Text style={styles.section}>Taxis near you</Text>
+            <TouchableOpacity onPress={() => openList(null)}>
+              <Text style={styles.seeAll}>See all</Text>
+            </TouchableOpacity>
           </View>
-        ) : (
-          <>
-            <Text style={styles.countText}>{taxis.length} available within 5 km</Text>
-            {taxis.slice(0, 2).map((t, i) => (
-              <AnimatedCard key={t.id} index={i + 5} style={styles.card}>
-                <View style={styles.cardTop}>
-                  <Text style={styles.plate}>{t.plate_number}</Text>
-                  <Text style={styles.distance}>{t.distance_km} km</Text>
+
+          {loadingTaxis ? (
+            <ActivityIndicator color={colors.primary} style={{ marginTop: spacing.md }} />
+          ) : taxis.length === 0 ? (
+            <View style={styles.card}>
+              <Text style={styles.muted}>No taxis nearby right now.</Text>
+            </View>
+          ) : (
+            <>
+              <Text style={styles.countText}>{taxis.length} available within 5 km</Text>
+              {taxis.slice(0, 2).map((t) => (
+                <View key={t.id} style={styles.card}>
+                  <View style={styles.cardTop}>
+                    <Text style={styles.plate}>{t.plate_number}</Text>
+                    <Text style={styles.distance}>{t.distance_km} km</Text>
+                  </View>
+                  <Text style={styles.muted}>{t.driver_name} · {t.driver_phone}</Text>
                 </View>
-                <Text style={styles.muted}>{t.driver_name} · {t.driver_phone}</Text>
-              </AnimatedCard>
-            ))}
-          </>
-        )}
+              ))}
+            </>
+          )}
+        </AnimatedCard>
       </ScrollView>
     </AnimatedScreen>
   );
