@@ -96,6 +96,13 @@ export default function BookingScreen({ route, navigation }) {
     return () => clearInterval(interval);
   }, [booking, liveStatus]);
 
+  // After a booking is created, show the success screen briefly, then slide to the live map.
+  useEffect(() => {
+    if (!booking) return;
+    const t = setTimeout(() => navigation.replace("Trip", { booking, taxi }), 1100);
+    return () => clearTimeout(t);
+  }, [booking]);
+
   function selectSuggestion(place) {
     // Geocode results may arrive as strings — coerce, then require finite numbers.
     const lat = Number(place?.lat);

@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import * as Location from "expo-location";
 import { Ionicons } from "@expo/vector-icons";
 import AnimatedScreen from "../components/AnimatedScreen";
 import AnimatedCard from "../components/AnimatedCard";
+import PulseDot from "../components/PulseDot";
+import { SkeletonCard } from "../components/Skeleton";
 import { getMe, getNearbyTaxis, getMyBookings } from "../api/client";
 import { colors, radius, spacing, font, cardShadow } from "../theme";
 
@@ -118,14 +120,21 @@ export default function HomeScreen({ navigation }) {
         {/* Taxis near you */}
         <AnimatedCard index={5}>
           <View style={styles.sectionRow}>
-            <Text style={styles.section}>Taxis near you</Text>
+            <View style={styles.titleRow}>
+              <Text style={styles.section}>Taxis near you</Text>
+              <PulseDot size={8} color={colors.success} style={{ marginLeft: 8 }} />
+            </View>
             <TouchableOpacity onPress={() => openList(null)}>
               <Text style={styles.seeAll}>See all</Text>
             </TouchableOpacity>
           </View>
 
           {loadingTaxis ? (
-            <ActivityIndicator color={colors.primary} style={{ marginTop: spacing.md }} />
+            <View style={{ marginTop: spacing.sm }}>
+              <SkeletonCard />
+              <SkeletonCard />
+              <SkeletonCard />
+            </View>
           ) : taxis.length === 0 ? (
             <View style={styles.card}>
               <Text style={styles.muted}>No taxis nearby right now.</Text>
@@ -174,6 +183,7 @@ const styles = StyleSheet.create({
 
   section: { fontFamily: font.family, fontSize: 17, color: colors.text, marginTop: spacing.xl, marginBottom: spacing.md },
   sectionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: spacing.xl },
+  titleRow: { flexDirection: "row", alignItems: "center" },
   seeAll: { fontFamily: font.familyMedium, fontSize: 14, color: colors.primary },
 
   typeRow: { flexDirection: "row", gap: spacing.md },

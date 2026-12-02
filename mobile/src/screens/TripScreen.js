@@ -191,11 +191,16 @@ export default function TripScreen({ route, navigation }) {
       {/* Status bar */}
       <View style={styles.statusBar}>
         <View style={styles.statusRow}>
-          <Animated.Text
-            style={[styles.statusValue, { color: statusColor, transform: [{ scale: statusPop }] }]}
-          >
-            {STATUS_LABEL[liveStatus] || liveStatus}
-          </Animated.Text>
+          <View style={styles.statusLeft}>
+            {!DONE_STATUSES.includes(liveStatus) && (
+              <PulseDot size={9} color={statusColor} style={{ marginRight: 8 }} />
+            )}
+            <Animated.Text
+              style={[styles.statusValue, { color: statusColor, transform: [{ scale: statusPop }] }]}
+            >
+              {STATUS_LABEL[liveStatus] || liveStatus}
+            </Animated.Text>
+          </View>
           <View style={[styles.wsPill, wsStatus === "live" ? styles.wsLive : styles.wsConnecting]}>
             {wsStatus === "live" && <PulseDot size={8} color={colors.success} style={{ marginRight: 6 }} />}
             <Text style={styles.wsText}>
@@ -322,6 +327,7 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   statusRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  statusLeft: { flexDirection: "row", alignItems: "center", flexShrink: 1 },
   statusValue: { fontFamily: font.family, fontSize: 16 },
   bookingId: { fontFamily: font.familyRegular, color: colors.textMuted, fontSize: 12, marginTop: 2 },
 

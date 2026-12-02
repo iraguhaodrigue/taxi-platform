@@ -111,7 +111,7 @@ class ErrorBoundary extends React.Component {
 // The passenger booking flow (nearby list → booking → live trip), used by the Search tab.
 function BookingFlowStack() {
   return (
-    <HomeStack.Navigator screenOptions={navyHeader}>
+    <HomeStack.Navigator screenOptions={{ ...navyHeader, animation: "slide_from_right" }}>
       <HomeStack.Screen name="NearbyTaxis" component={NearbyTaxisScreen} options={{ title: "Taxis near me" }} />
       <HomeStack.Screen name="Booking" component={BookingScreen} options={{ title: "Book a Taxi" }} />
       <HomeStack.Screen name="Trip" component={TripScreen} options={{ headerShown: false }} />
@@ -122,7 +122,7 @@ function BookingFlowStack() {
 // The Home tab: dashboard first, with the booking/trip flow reachable from it.
 function HomeDashboardStack() {
   return (
-    <PassengerHomeStack.Navigator screenOptions={navyHeader}>
+    <PassengerHomeStack.Navigator screenOptions={{ ...navyHeader, animation: "slide_from_right" }}>
       <PassengerHomeStack.Screen name="Home" component={HomeScreen} options={{ title: "Home" }} />
       <PassengerHomeStack.Screen name="NearbyTaxis" component={NearbyTaxisScreen} options={{ title: "Taxis near me" }} />
       <PassengerHomeStack.Screen name="Booking" component={BookingScreen} options={{ title: "Book a Taxi" }} />
@@ -243,7 +243,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <NavigationContainer>
-        <RootStack.Navigator initialRouteName={initialRoute} screenOptions={navyHeader}>
+        <RootStack.Navigator initialRouteName={initialRoute} screenOptions={{ ...navyHeader, animation: "slide_from_right" }}>
           <RootStack.Screen name="Welcome" component={WelcomeScreen} options={{ headerShown: false }} />
           <RootStack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
           <RootStack.Screen name="Register" component={RegisterScreen} options={{ headerShown: false }} />

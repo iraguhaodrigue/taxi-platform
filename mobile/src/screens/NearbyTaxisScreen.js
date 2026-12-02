@@ -117,7 +117,7 @@ export default function NearbyTaxisScreen({ navigation, route }) {
   if (loading) {
     return (
       <AnimatedScreen>
-        <SkeletonList count={4} />
+        <SkeletonList count={3} />
       </AnimatedScreen>
     );
   }
