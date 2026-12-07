@@ -1,4 +1,4 @@
-﻿{
+{
   "expo": {
     "name": "Taxi Booking",
     "slug": "taxi-booking",
@@ -14,13 +14,17 @@
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "This app needs your location to show nearby taxis and track trips."
+          "locationAlwaysAndWhenInUsePermission": "This app needs your location to show nearby taxis and track trips.",
+          "locationWhenInUsePermission": "This app needs your location to show nearby taxis and track trips.",
+          "isIosBackgroundLocationEnabled": true
         }
       ],
       [
         "expo-build-properties",
         {
-          "android": { "usesCleartextTraffic": true }
+          "android": {
+            "usesCleartextTraffic": true
+          }
         }
       ]
     ],
@@ -38,9 +42,17 @@
       }
     },
     "ios": {
+      "bundleIdentifier": "com.innovetancy.taxi",
+      "buildNumber": "1",
+      "supportsTablet": false,
+      "icon": "./assets/icon-ios.png",
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "This app needs your location to show nearby taxis and track trips.",
-        "NSLocationAlwaysAndWhenInUseUsageDescription": "This app needs your location to show nearby taxis and track trips."
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "This app needs your location to show nearby taxis and track trips.",
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": true
+        },
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "extra": {
