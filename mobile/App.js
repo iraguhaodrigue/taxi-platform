@@ -3,6 +3,7 @@ import { View, ScrollView, Text, Button, ActivityIndicator } from "react-native"
 // Register the background location task before any navigation loads.
 import "./src/api/tracking";
 import { NavigationContainer, getFocusedRouteNameFromRoute } from "@react-navigation/native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Ionicons } from "@expo/vector-icons";
@@ -111,7 +112,7 @@ class ErrorBoundary extends React.Component {
 // The passenger booking flow (nearby list → booking → live trip), used by the Search tab.
 function BookingFlowStack() {
   return (
-    <HomeStack.Navigator screenOptions={{ ...navyHeader, animation: "slide_from_right" }}>
+    <HomeStack.Navigator screenOptions={{ ...navyHeader, animation: "slide_from_right", gestureEnabled: true }}>
       <HomeStack.Screen name="NearbyTaxis" component={NearbyTaxisScreen} options={{ title: "Taxis near me" }} />
       <HomeStack.Screen name="Booking" component={BookingScreen} options={{ title: "Book a Taxi" }} />
       <HomeStack.Screen name="Trip" component={TripScreen} options={{ headerShown: false }} />
@@ -122,7 +123,7 @@ function BookingFlowStack() {
 // The Home tab: dashboard first, with the booking/trip flow reachable from it.
 function HomeDashboardStack() {
   return (
-    <PassengerHomeStack.Navigator screenOptions={{ ...navyHeader, animation: "slide_from_right" }}>
+    <PassengerHomeStack.Navigator screenOptions={{ ...navyHeader, animation: "slide_from_right", gestureEnabled: true }}>
       <PassengerHomeStack.Screen name="Home" component={HomeScreen} options={{ title: "Home" }} />
       <PassengerHomeStack.Screen name="NearbyTaxis" component={NearbyTaxisScreen} options={{ title: "Taxis near me" }} />
       <PassengerHomeStack.Screen name="Booking" component={BookingScreen} options={{ title: "Book a Taxi" }} />
@@ -241,9 +242,10 @@ export default function App() {
   }
 
   return (
+    <SafeAreaProvider>
     <ErrorBoundary>
       <NavigationContainer>
-        <RootStack.Navigator initialRouteName={initialRoute} screenOptions={{ ...navyHeader, animation: "slide_from_right" }}>
+        <RootStack.Navigator initialRouteName={initialRoute} screenOptions={{ ...navyHeader, animation: "slide_from_right", gestureEnabled: true }}>
           <RootStack.Screen name="Welcome" component={WelcomeScreen} options={{ headerShown: false }} />
           <RootStack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
           <RootStack.Screen name="Register" component={RegisterScreen} options={{ headerShown: false }} />
@@ -255,6 +257,7 @@ export default function App() {
         </RootStack.Navigator>
       </NavigationContainer>
     </ErrorBoundary>
+    </SafeAreaProvider>
   );
 }
 

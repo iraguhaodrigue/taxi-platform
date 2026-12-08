@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, Text, TextInput, StyleSheet, Alert, TouchableOpacity, ScrollView } from "react-native";
 import PillButton from "../components/PillButton";
 import AnimatedScreen from "../components/AnimatedScreen";
+import BackButton from "../components/BackButton";
 import { register } from "../api/client";
 import { colors, radius, spacing, font, cardShadow } from "../theme";
 
@@ -138,6 +139,7 @@ export default function RegisterScreen({ navigation }) {
         <Text style={styles.link}>Back to login</Text>
       </TouchableOpacity>
     </ScrollView>
+    <BackButton />
     </AnimatedScreen>
   );
 }

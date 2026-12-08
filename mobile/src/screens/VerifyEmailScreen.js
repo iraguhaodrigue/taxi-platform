@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { View, Text, TextInput, StyleSheet, Alert, TouchableOpacity } from "react-native";
 import PillButton from "../components/PillButton";
 import AnimatedScreen from "../components/AnimatedScreen";
+import BackButton from "../components/BackButton";
 import { verifyEmail, resendCode, login, getMe, routeForRole } from "../api/client";
 import { colors, radius, spacing, font, cardShadow } from "../theme";
 
@@ -80,6 +81,8 @@ export default function VerifyEmailScreen({ route, navigation }) {
         <Text style={styles.linkMuted}>Back to login</Text>
       </TouchableOpacity>
     </View>
+    {/* Fallback is Login (never the role home) so an unverified user can't skip verification. */}
+    <BackButton fallback="Login" />
     </AnimatedScreen>
   );
 }

@@ -7,6 +7,8 @@ import OsmMap from "../components/OsmMap";
 import PillButton from "../components/PillButton";
 import AnimatedScreen from "../components/AnimatedScreen";
 import PulseDot from "../components/PulseDot";
+import BackButton from "../components/BackButton";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { listenToDriver } from "../api/tracking";
 import { getMyBookings, submitRating, getDirections, updateBookingStatus } from "../api/client";
 import { colors, radius, spacing, font } from "../theme";
@@ -20,6 +22,7 @@ const isNum = (n) => typeof n === "number" && Number.isFinite(n);
 export default function TripScreen({ route, navigation }) {
   // Guard against missing params so a bad navigation can't crash on render.
   const { booking, taxi } = route.params || {};
+  const insets = useSafeAreaInsets();
 
   const [driverLocation, setDriverLocation] = useState(
     isNum(taxi?.lat) && isNum(taxi?.lng) ? { latitude: taxi.lat, longitude: taxi.lng } : null
@@ -180,6 +183,7 @@ export default function TripScreen({ route, navigation }) {
         >
           <Text style={{ fontFamily: font.family, color: colors.white }}>Back to taxis</Text>
         </TouchableOpacity>
+        <BackButton />
       </View>
     );
   }
@@ -188,8 +192,8 @@ export default function TripScreen({ route, navigation }) {
     <AnimatedScreen>
     <View style={styles.container}>
 
-      {/* Status bar */}
-      <View style={styles.statusBar}>
+      {/* Status bar — pushed below the notch, with room on the left for the back button */}
+      <View style={[styles.statusBar, { paddingTop: insets.top + 10, paddingLeft: 72 }]}>
         <View style={styles.statusRow}>
           <View style={styles.statusLeft}>
             {!DONE_STATUSES.includes(liveStatus) && (
@@ -250,6 +254,9 @@ export default function TripScreen({ route, navigation }) {
           },
         ].filter(Boolean)}
       />
+
+      {/* Floating back button — rendered after the map so it sits on top (iOS has no system back) */}
+      <BackButton />
 
       {/* Footer */}
       <View style={styles.footer}>
